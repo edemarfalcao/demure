@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEMURE — All That's Left</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Creepster&family=IM+Fell+English:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --purple:   #9b5fcf;
+  --purple-light: #c49aee;
+  --purple-dark:  #4a1f7a;
+  --black:    #0e0b12;
+  --paper:    #f0ebe0;
+  --paper-dark: #d9d0bc;
+  --ink:      #1a1520;
+  --yellow:   #f0c84a;
+  --white:    #faf7f0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* PAPER TEXTURE via SVG filter */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: multiply;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--paper-dark); }
+::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 2px; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 2.5rem;
+  background: linear-gradient(to bottom, rgba(240,235,224,0.97) 60%, transparent);
+  border-bottom: 1px solid rgba(155,95,207,0.15);
+}
+
+.nav-logo {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 1.6rem;
+  color: var(--purple-dark);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  -webkit-text-stroke: 0.5px var(--black);
+  transition: color 0.2s;
+}
+.nav-logo:hover { color: var(--purple); }
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+.nav-links a {
+  font-family: 'IM Fell English', serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  position: relative;
+  transition: color 0.2s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 100%; height: 1.5px;
+  background: var(--purple);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.nav-links a:hover { color: var(--purple-dark); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 24px; height: 2px;
+  background: var(--purple-dark);
+  transition: all 0.3s;
+}
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 8rem 2.5rem 5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Big purple ink blotch background */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70vmax; height: 70vmax;
+  background: radial-gradient(ellipse at center,
+    rgba(155,95,207,0.12) 0%,
+    rgba(155,95,207,0.04) 50%,
+    transparent 70%);
+  border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%;
+  animation: blob 8s ease-in-out infinite alternate;
+}
+
+@keyframes blob {
+  from { transform: translate(-50%,-50%) rotate(0deg) scale(1); }
+  to   { transform: translate(-50%,-50%) rotate(15deg) scale(1.1); }
+}
+
+.hero-eyebrow {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--purple);
+  letter-spacing: 0.1em;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 0.3s forwards;
+  position: relative;
+}
+
+.hero-title {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(5rem, 20vw, 14rem);
+  line-height: 0.85;
+  color: var(--purple-dark);
+  -webkit-text-stroke: 2px var(--black);
+  text-shadow:
+    5px 5px 0 rgba(0,0,0,0.15),
+    8px 8px 0 rgba(155,95,207,0.2);
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.5s forwards;
+  position: relative;
+  letter-spacing: -0.02em;
+}
+
+.hero-album {
+  font-family: 'Creepster', cursive;
+  font-size: clamp(1.5rem, 5vw, 3rem);
+  color: var(--ink);
+  letter-spacing: 0.15em;
+  margin-top: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.8s forwards;
+  position: relative;
+}
+.hero-album em { color: var(--purple); font-style: normal; }
+
+.hero-sub {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: #6b5f80;
+  margin-top: 1rem;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 1s forwards;
+  position: relative;
+  max-width: 500px;
+}
+
+.hero-ctas {
+  margin-top: 2.5rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 1.2s forwards;
+  position: relative;
+}
+
+/* Paint-stroke buttons */
+.btn-primary {
+  background: var(--purple-dark);
+  color: var(--paper);
+  border: 2px solid var(--black);
+  padding: 0.8rem 1.8rem;
+  font-family: 'Permanent Marker', cursive;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-block;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.15s;
+  box-shadow: 3px 3px 0 var(--black);
+  border-radius: 2px;
+  transform: rotate(-0.5deg);
+}
+.btn-primary:hover {
+  background: var(--purple);
+  transform: rotate(-0.5deg) translateY(-2px);
+  box-shadow: 5px 5px 0 var(--black);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 0.8rem 1.8rem;
+  font-family: 'Permanent Marker', cursive;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-block;
+  transition: all 0.2s;
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+  border-radius: 2px;
+  transform: rotate(0.5deg);
+}
+.btn-outline:hover {
+  background: var(--ink);
+  color: var(--paper);
+  transform: rotate(0.5deg) translateY(-2px);
+}
+
+/* ─── MARQUEE ─── */
+.marquee-wrap {
+  overflow: hidden;
+  background: var(--purple-dark);
+  border-top: 2px solid var(--black);
+  border-bottom: 2px solid var(--black);
+  padding: 0.6rem 0;
+}
+.marquee-track {
+  display: flex;
+  gap: 2.5rem;
+  width: max-content;
+  animation: marquee 20s linear infinite;
+}
+.marquee-item {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 0.95rem;
+  color: var(--paper);
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+  text-transform: lowercase;
+}
+.marquee-item .dot { color: var(--yellow); margin: 0 0.5rem; }
+
+/* ─── SECTION BASE ─── */
+section { padding: 6rem 2.5rem; }
+
+.section-label {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--purple);
+  letter-spacing: 0.2em;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+
+.section-title {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 0.9;
+  color: var(--ink);
+  -webkit-text-stroke: 1px var(--ink);
+  margin-bottom: 3rem;
+  letter-spacing: 0.02em;
+}
+
+/* ─── DIVIDER ─── */
+.hand-divider {
+  text-align: center;
+  font-size: 1.5rem;
+  color: var(--purple);
+  padding: 0.5rem 0;
+  letter-spacing: 1rem;
+  opacity: 0.5;
+}
+
+/* ─── ABOUT ─── */
+.about-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: start;
+}
+
+.about-sticky { position: sticky; top: 7rem; }
+
+.about-body {
+  font-family: 'IM Fell English', serif;
+  font-size: 1.05rem;
+  line-height: 1.9;
+  color: #3a3040;
+  margin-bottom: 1.25rem;
+}
+.about-body strong { color: var(--purple-dark); }
+
+/* Ink blotch decoration */
+.ink-blotch {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(4rem, 11vw, 7rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(155,95,207,0.2);
+  user-select: none;
+  margin-bottom: 2rem;
+  letter-spacing: 0.05em;
+}
+
+.about-stats {
+  display: flex;
+  gap: 2.5rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1.5px dashed rgba(155,95,207,0.3);
+}
+.stat-num {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 2.8rem;
+  color: var(--purple-dark);
+  line-height: 1;
+}
+.stat-label {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 0.8rem;
+  color: #7a6f8a;
+  margin-top: 0.2rem;
+}
+
+/* ─── MUSIC ─── */
+.music-section {
+  background: var(--black);
+  border-top: 3px solid var(--purple-dark);
+  border-bottom: 3px solid var(--purple-dark);
+}
+.music-section .section-title { color: var(--paper); -webkit-text-stroke: 1px var(--purple-light); }
+.music-section .section-label { color: var(--purple-light); }
+
+.releases-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1.5rem;
+}
+
+.release-card {
+  position: relative;
+  cursor: pointer;
+  transform: rotate(-0.5deg);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  border: 2px solid rgba(155,95,207,0.3);
+}
+.release-card:nth-child(even) { transform: rotate(0.4deg); }
+.release-card:hover {
+  transform: rotate(0deg) translateY(-6px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(155,95,207,0.4);
+  z-index: 2;
+}
+
+.release-card-img {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #1a1020;
+}
+.release-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.release-card:hover .release-card-img img { transform: scale(1.06); }
+
+.release-card-info {
+  background: var(--ink);
+  padding: 0.9rem 1rem;
+}
+.release-title {
+  font-family: 'Creepster', cursive;
+  font-size: 1rem;
+  color: var(--paper);
+  letter-spacing: 0.05em;
+}
+.release-meta {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--purple-light);
+  margin-top: 0.25rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ─── TRACKLIST ─── */
+.tracklist-wrap {
+  max-width: 1100px;
+  margin: 4rem auto 0;
+}
+
+.tracklist-title {
+  font-family: 'Creepster', cursive;
+  font-size: 1.5rem;
+  color: var(--purple-light);
+  letter-spacing: 0.15em;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(155,95,207,0.25);
+  padding-bottom: 0.75rem;
+}
+
+.track-item {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  padding: 0.8rem 0.5rem;
+  border-bottom: 1px solid rgba(155,95,207,0.1);
+  align-items: center;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.2s, padding-left 0.2s;
+  border-radius: 2px;
+}
+.track-item:hover { background: rgba(155,95,207,0.08); padding-left: 1rem; }
+
+.track-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--purple);
+  font-weight: 700;
+}
+.track-item:hover .track-num::after { content: ' ▶'; }
+
+.track-name {
+  font-family: 'IM Fell English', serif;
+  font-size: 0.92rem;
+  color: var(--paper);
+  padding-right: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--purple-light);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 1px solid rgba(155,95,207,0.3);
+  padding: 0.15rem 0.4rem;
+  border-radius: 2px;
+}
+
+/* ─── SHOWS ─── */
+.shows-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.shows-placeholder {
+  text-align: center;
+  padding: 4rem 2rem;
+  border: 2px dashed rgba(155,95,207,0.3);
+  border-radius: 4px;
+  background: rgba(155,95,207,0.04);
+}
+.shows-placeholder .big-text {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(3rem, 10vw, 6rem);
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(155,95,207,0.25);
+  line-height: 1;
+  margin-bottom: 1rem;
+  letter-spacing: 0.1em;
+}
+.shows-placeholder p {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: #7a6f8a;
+  margin-bottom: 0.4rem;
+}
+
+/* ─── LINKS / CTA ─── */
+.links-section {
+  background: var(--purple-dark);
+  border-top: 3px solid var(--black);
+  padding: 5rem 2.5rem;
+}
+
+.links-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.links-title {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  color: var(--paper);
+  -webkit-text-stroke: 1px rgba(0,0,0,0.3);
+  line-height: 0.9;
+  letter-spacing: 0.03em;
+}
+
+.social-links {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--paper);
+  text-decoration: none;
+  font-family: 'IM Fell English', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(240,235,224,0.25);
+  transition: border-color 0.2s, color 0.2s;
+}
+.social-link:hover { border-color: var(--yellow); color: var(--yellow); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--black);
+  padding: 2rem 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-top: 2px solid var(--purple-dark);
+}
+.footer-logo {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 1.5rem;
+  color: var(--purple-light);
+  letter-spacing: 0.05em;
+}
+.footer-copy {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: #5a4f6a;
+  letter-spacing: 0.1em;
+}
+
+/* ─── MOBILE MENU ─── */
+.mobile-menu {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--paper);
+  z-index: 200;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.mobile-menu.open { opacity: 1; }
+.mobile-menu a {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 3rem;
+  color: var(--purple-dark);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.mobile-menu.open a { opacity: 1; transform: translateY(0); }
+.mobile-menu.open a:nth-child(2) { transition-delay: 0.05s; }
+.mobile-menu.open a:nth-child(3) { transition-delay: 0.1s; }
+.mobile-menu.open a:nth-child(4) { transition-delay: 0.15s; }
+.mobile-menu.open a:nth-child(5) { transition-delay: 0.2s; }
+
+.close-btn {
+  position: absolute;
+  top: 1.5rem; right: 2rem;
+  font-family: 'Permanent Marker', cursive;
+  font-size: 2rem;
+  color: var(--purple);
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .mobile-menu { display: flex; }
+  section { padding: 4rem 1.5rem; }
+  .about-wrap { grid-template-columns: 1fr; gap: 2rem; }
+  .about-sticky { position: static; }
+  .links-inner { flex-direction: column; align-items: flex-start; }
+  footer { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="close-btn" id="closeMenu">✕</button>
+  <a href="#about" onclick="closeMob()">About</a>
+  <a href="#music" onclick="closeMob()">Music</a>
+  <a href="#shows" onclick="closeMob()">Shows</a>
+  <a href="#links" onclick="closeMob()">Links</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Demure</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#music">Music</a></li>
+    <li><a href="#shows">Shows</a></li>
+    <li><a href="#links">Links</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="home">
+  <p class="hero-eyebrow">extremo sul do brasil · we write songs about love and stuff.</p>
+  <h1 class="hero-title">DEMURE</h1>
+  <div class="hero-album">
+    <em>All That's Left</em> — out now
+  </div>
+  <p class="hero-sub">"we left the mic on while having the most sincere emo breakdown of our entire lives, but we're fine now."</p>
+  <div class="hero-ctas">
+    <a href="https://open.spotify.com/artist/6qyd5mXmcWDSJqFVY7UJmF" target="_blank" class="btn-primary">Ouça no Spotify</a>
+    <a href="#music" class="btn-outline">Discografia</a>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">cliché<span class="dot">★</span></span>
+    <span class="marquee-item">180<span class="dot">★</span></span>
+    <span class="marquee-item">get you<span class="dot">★</span></span>
+    <span class="marquee-item">wishing star<span class="dot">★</span></span>
+    <span class="marquee-item">love<span class="dot">★</span></span>
+    <span class="marquee-item">summer nights<span class="dot">★</span></span>
+    <span class="marquee-item">brian's best friend<span class="dot">★</span></span>
+    <span class="marquee-item">favorite thing<span class="dot">★</span></span>
+    <span class="marquee-item">cliché<span class="dot">★</span></span>
+    <span class="marquee-item">180<span class="dot">★</span></span>
+    <span class="marquee-item">get you<span class="dot">★</span></span>
+    <span class="marquee-item">wishing star<span class="dot">★</span></span>
+    <span class="marquee-item">love<span class="dot">★</span></span>
+    <span class="marquee-item">summer nights<span class="dot">★</span></span>
+    <span class="marquee-item">brian's best friend<span class="dot">★</span></span>
+    <span class="marquee-item">favorite thing<span class="dot">★</span></span>
+  </div>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about">
+  <div class="about-wrap">
+
+    <div class="about-sticky reveal">
+      <p class="section-label">× sobre a banda ×</p>
+      <h2 class="section-title">Nós somos<br>a Demure.</h2>
+      <p class="about-body">
+        Uma banda do <strong>extremo sul do Brasil</strong> que escreve músicas sobre amor — e aquelas coisas que você sente mas não sabe bem como dizer em voz alta.
+      </p>
+      <p class="about-body">
+        Punk confessional, riffs que pesam, letras que ficam na cabeça por dias.
+        <strong>Sinceros ao ponto de doer</strong> — mas a gente tá bem.
+      </p>
+      <p class="about-body" style="font-style:italic; font-family:'IM Fell English',serif; color:#6b5f80;">
+        "we left the mic on while having the most sincere emo breakdown of our entire lives, but we're fine now."
+      </p>
+      <div class="about-stats">
+        <div><div class="stat-num">10</div><div class="stat-label">faixas</div></div>
+        <div><div class="stat-num">4</div><div class="stat-label">lançamentos</div></div>
+        <div><div class="stat-num">2026</div><div class="stat-label">album debut</div></div>
+      </div>
+    </div>
+
+    <div class="reveal" style="transition-delay:0.15s">
+      <div class="ink-blotch">LOVE<br>PAIN<br>NOISE</div>
+      <p class="about-body">
+        Nascemos do underground, crescemos nas noites ao sul. Cada música é um recorte real — um breakup, uma noite de verão, aquela amizade que mudou tudo.
+      </p>
+      <p class="about-body">
+        Em 2026 chegamos com <strong>"All That's Left"</strong>, nosso primeiro álbum completo. Dez faixas. 28 minutos e 43 segundos. Tudo que sobrou.
+      </p>
+      <br>
+      <a href="https://open.spotify.com/album/753qKy92CL7i0LX1xTQSbU" target="_blank" class="btn-primary">Ouça "All That's Left" →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ MUSIC ═══ -->
+<section id="music" class="music-section">
+  <div style="max-width:1100px;margin:0 auto;">
+    <p class="section-label reveal">× discografia ×</p>
+    <h2 class="section-title reveal">Releases.</h2>
+
+    <div class="releases-grid">
+      <div class="release-card reveal">
+        <div class="release-card-img">
+          <img src="https://i.scdn.co/image/ab67616d0000485109b369c99fd9b487e6fc1da0" alt="All That's Left">
+        </div>
+        <div class="release-card-info">
+          <a href="https://open.spotify.com/album/753qKy92CL7i0LX1xTQSbU" target="_blank" style="text-decoration:none;">
+            <div class="release-title">All That's Left</div>
+            <div class="release-meta">Album · 2026 · 10 faixas</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="release-card reveal" style="transition-delay:0.1s">
+        <div class="release-card-img">
+          <img src="https://i.scdn.co/image/ab67616d0000485113bdd60700c6f7aab5496ebf" alt="Cliché">
+        </div>
+        <div class="release-card-info">
+          <a href="https://open.spotify.com/album/1Lk8CK5Ugx2hliojBlQSW1" target="_blank" style="text-decoration:none;">
+            <div class="release-title">Cliché</div>
+            <div class="release-meta">Single · 2025</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="release-card reveal" style="transition-delay:0.2s">
+        <div class="release-card-img">
+          <img src="https://i.scdn.co/image/ab67616d00004851780bbd036c44d36066d6d026" alt="Love">
+        </div>
+        <div class="release-card-info">
+          <a href="https://open.spotify.com/album/5LadrDrtdY5ehJ4C8WSVfi" target="_blank" style="text-decoration:none;">
+            <div class="release-title">Love</div>
+            <div class="release-meta">Single · 2025</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="release-card reveal" style="transition-delay:0.3s">
+        <div class="release-card-img">
+          <img src="https://i.scdn.co/image/ab67616d00004851d26f5c1f314197b15ed88ba1" alt="summer nights">
+        </div>
+        <div class="release-card-info">
+          <a href="https://open.spotify.com/album/5Q4meICwzgX95D7zqMImT9" target="_blank" style="text-decoration:none;">
+            <div class="release-title">summer nights</div>
+            <div class="release-meta">Single · 2025</div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACKLIST -->
+    <div class="tracklist-wrap reveal">
+      <div class="tracklist-title">× All That's Left — tracklist ×</div>
+
+      <a class="track-item" href="https://open.spotify.com/track/5hCfaSnir1rVDynSIzVwiN" target="_blank">
+        <span class="track-num">01</span>
+        <span class="track-name">cliché</span>
+        <span></span>
+      </a>
+      <a class="track-item" href="https://open.spotify.com/track/5EKDXplEec5QLIrMic6rfh" target="_blank">
+        <span class="track-num">02</span>
+        <span class="track-name">180</span>
+        <span class="track-tag">E</span>
+      </a>
+      <a class="track-item" href="https://open.spotify.com/track/0TCxiiXQYXyCyHZ73HIdBq" target="_blank">
+        <span class="track-num">03</span>
+        <span class="track-name">get you</span>
+        <span class="track-tag">E</span>
+      </a>
+      <a class="track-item" href="https://open.spotify.com/track/7crb5UaUqliLbm04PxdVvz" target="_blank">
+        <span class="track-num">04</span>
+        <span class="track-name">wishing star</span>
+        <span></span>
+      </a>
+      <a class="track-item" href="https://open.spotify.com/track/5vbknc3oJOUfEkQEocEml4" target="_blank">
+        <span class="track-num">05</span>
+        <span class="track-name">love</span>
+        <span></span>
+      </a>
+      <a class="track-item" href="https://open.spotify.com/track/3IF5MGIaidkrwYkp3OTepH" target="_blank">
+        <span class="track-num">06</span>
+        <span class="track-name">summer nights</span>
+        <span class="track-tag">E</span>
+      </a>
+      <a class="track-item" href="https://open.spotify.com/track/0KAqiHGQEHHBkAE16z79R6" target="_blank">
+        <span class="track-num">07</span>
+        <span class="track-name" style="font-size:0.78rem;">we left the mic on while having the most sincere emo breakdown of our entire lives, but we're fine now</span>
+        <span></span>
+      </a>
+      <a class="track-item" href="https://open.spotify.com/track/2oGe6s34imFYmy4bZx9yOt" target="_blank">
+        <span class="track-num">08</span>
+        <span class="track-name">brian's best friend</span>
+        <span></span>
+      </a>
+      <a class="track-item" href="https://open.spotify.com/track/38c5vnWs2IEgljykBlqYtr" target="_blank">
+        <span class="track-num">09</span>
+        <span class="track-name">favorite thing</span>
+        <span></span>
+      </a>
+      <a class="track-item" href="https://open.spotify.com/track/3Mwviqrvp8uJ9PGQBKD0Qd" target="_blank">
+        <span class="track-num">10</span>
+        <span class="track-name">smmr nghts</span>
+        <span class="track-tag">E</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SHOWS ═══ -->
+<section id="shows">
+  <div class="shows-wrap">
+    <p class="section-label reveal">× ao vivo ×</p>
+    <h2 class="section-title reveal">Shows.</h2>
+    <div class="shows-placeholder reveal">
+      <div class="big-text">EM BREVE</div>
+      <p>Nenhuma data anunciada por enquanto.</p>
+      <p>Segue o insta pra não perder nada.</p>
+      <br>
+      <a href="https://instagram.com/bandademure" target="_blank" class="btn-outline" style="margin-top:1rem;display:inline-block;">@bandademure</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ LINKS ═══ -->
+<div id="links" class="links-section">
+  <div class="links-inner">
+    <h2 class="links-title">Nos<br>encontre.</h2>
+    <div class="social-links">
+      <a href="https://instagram.com/bandademure" target="_blank" class="social-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Instagram — @bandademure
+      </a>
+      <a href="https://open.spotify.com/artist/6qyd5mXmcWDSJqFVY7UJmF" target="_blank" class="social-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+        Spotify — Demure
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Demure</div>
+  <div class="footer-copy">© 2026 Demure — Extremo Sul, Brasil</div>
+</footer>
+
+<script>
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  reveals.forEach(r => io.observe(r));
+
+  // MOBILE MENU
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const closeMenu = document.getElementById('closeMenu');
+
+  function openMob() {
+    mobileMenu.style.display = 'flex';
+    requestAnimationFrame(() => mobileMenu.classList.add('open'));
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMob() {
+    mobileMenu.classList.remove('open');
+    setTimeout(() => { mobileMenu.style.display = 'none'; }, 300);
+    document.body.style.overflow = '';
+  }
+  hamburger.addEventListener('click', openMob);
+  closeMenu.addEventListener('click', closeMob);
+
+  // NAV HIGHLIGHT
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.getAttribute('id');
+    });
+    navLinks.forEach(a => {
+      const active = a.getAttribute('href') === '#' + current;
+      a.style.color = active ? 'var(--purple-dark)' : '';
+    });
+  });
+</script>
+</body>
+</html>
